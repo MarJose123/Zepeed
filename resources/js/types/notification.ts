@@ -33,3 +33,17 @@ export interface INotification {
     title?: string;
     message: string;
 }
+
+export function isNotification(value: unknown): value is INotification {
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        "type" in value &&
+        typeof value.type === "string" &&
+        "message" in value &&
+        typeof value.message === "string" &&
+        (!("title" in value) ||
+            value.title === undefined ||
+            typeof value.title === "string")
+    );
+}

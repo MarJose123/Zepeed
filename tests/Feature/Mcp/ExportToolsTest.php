@@ -43,8 +43,8 @@ class ExportToolsTest extends TestCase
             ->assertHasNoErrors()
             ->assertStructuredContent(function ($json) {
                 $json->where('success', true)
-                    ->where('export.module', fn ($v) => $v === ExportModule::SpeedDownload)
-                    ->where('export.status', fn ($v) => $v === ExportStatus::Pending)
+                    ->where('export.module', ExportModule::SpeedDownload)
+                    ->where('export.status', ExportStatus::Pending)
                     ->etc();
             });
 
@@ -72,7 +72,7 @@ class ExportToolsTest extends TestCase
             ->assertOk()
             ->assertHasNoErrors()
             ->assertStructuredContent(function ($json) {
-                $json->where('export.module', fn ($v) => $v === ExportModule::PingResult)
+                $json->where('export.module', ExportModule::PingResult)
                     ->etc();
             });
 

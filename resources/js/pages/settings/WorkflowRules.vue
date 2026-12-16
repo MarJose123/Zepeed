@@ -426,8 +426,8 @@ const actionsSummary = (rule: WorkflowRule): string => {
             <AlertDialogHeader>
                 <AlertDialogTitle>Delete workflow rule?</AlertDialogTitle>
                 <AlertDialogDescription>
-                    Delete <strong>{{ deleteTarget?.name }}</strong
-                    >? This action cannot be undone.
+                    Delete <strong>{{ deleteTarget?.name }}</strong>? This
+                    action cannot be undone.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

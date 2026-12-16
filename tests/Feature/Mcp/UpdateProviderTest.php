@@ -33,7 +33,7 @@ class UpdateProviderTest extends TestCase
             ->assertHasNoErrors()
             ->assertStructuredContent(function ($json) {
                 $json->where('success', true)
-                    ->where('provider.slug', fn ($v) => $v === SpeedtestServer::Cloudflare)
+                    ->where('provider.slug', SpeedtestServer::Cloudflare)
                     ->where('provider.is_enabled', true)
                     ->where('provider.alert_on_failure', true)
                     ->etc();

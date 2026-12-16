@@ -5,31 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\MaintenanceWindowType;
 use App\Http\Requests\StoreMaintenanceWindowRequest;
 use App\Http\Requests\UpdateMaintenanceWindowRequest;
-use App\Http\Resources\MaintenanceWindowResource;
 use App\Models\MaintenanceWindow;
 use App\Services\InertiaNotification;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class MaintenanceWindowController extends Controller
 {
-    public function index(): Response
-    {
-        $windows = MaintenanceWindow::query()
-            ->orderByDesc('is_active')->latest()
-            ->get();
-
-        return Inertia::render('Settings/Schedules/Index', [
-            'windows'     => MaintenanceWindowResource::collection($windows),
-            'globalPause' => MaintenanceWindow::query()
-                ->active()
-                ->ofType(MaintenanceWindowType::Indefinite)
-                ->whereJsonContains('providers', 'all')
-                ->exists(),
-        ]);
-    }
-
     public function store(StoreMaintenanceWindowRequest $request): RedirectResponse
     {
         MaintenanceWindow::query()->create($request->validated());

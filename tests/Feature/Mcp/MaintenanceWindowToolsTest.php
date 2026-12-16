@@ -36,7 +36,7 @@ class MaintenanceWindowToolsTest extends TestCase
             ->assertHasNoErrors()
             ->assertStructuredContent(function ($json) {
                 $json->where('success', true)
-                    ->where('maintenance_window.type', fn ($v) => $v === MaintenanceWindowType::OneTime)
+                    ->where('maintenance_window.type', MaintenanceWindowType::OneTime)
                     ->where('maintenance_window.label', 'Deploy window')
                     ->etc();
             });
@@ -61,7 +61,7 @@ class MaintenanceWindowToolsTest extends TestCase
             ->assertOk()
             ->assertHasNoErrors()
             ->assertStructuredContent(function ($json) {
-                $json->where('maintenance_window.type', fn ($v) => $v === MaintenanceWindowType::Recurring)
+                $json->where('maintenance_window.type', MaintenanceWindowType::Recurring)
                     ->where('maintenance_window.cron_expression', '0 2 * * *')
                     ->etc();
             });

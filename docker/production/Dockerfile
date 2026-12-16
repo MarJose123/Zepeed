@@ -24,18 +24,17 @@ RUN chmod +x /tmp/install-cli-tools.sh && /tmp/install-cli-tools.sh
 
 # =============================================================================
 #  Stage 2 — PHP/Node asset build
-#  Compiles Composer deps + Bun frontend assets inside a disposable layer.
+#  Compiles Composer deps + pnpm frontend assets inside a disposable layer.
 #  Nothing from this stage reaches the runtime image except /var/www/html.
 # =============================================================================
 FROM serversideup/php:8.4-fpm-nginx-alpine-v5.0.2 AS builder
 
 USER root
 
-# Install Bun + build tools
+# Install pnpm + build tools
 RUN apk add --no-cache curl bash unzip git nodejs npm \
     && install-php-extensions intl \
-    && curl -fsSL https://bun.sh/install | bash \
-    && ln -sf /root/.bun/bin/bun /usr/local/bin/bun
+    && npm install --global pnpm@12.29.0
 
 WORKDIR /var/www/html
 
@@ -50,8 +49,8 @@ RUN composer install \
         --no-progress
 
 # ── Frontend ─────────────────────────────────────────────────────────────────
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile --ignore-scripts
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # ── Full source (after deps to maximise cache hits) ──────────────────────────
 COPY . .
@@ -60,7 +59,7 @@ COPY . .
 RUN composer run-script post-autoload-dump
 
 # Build frontend assets
-RUN bun run build
+RUN pnpm run build
 
 
 

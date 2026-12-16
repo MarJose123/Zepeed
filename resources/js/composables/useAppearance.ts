@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import type { ComputedRef, Ref } from "vue";
 import { computed, onMounted, ref } from "vue";
 import type { Appearance, ResolvedAppearance, SeasonalTheme } from "@/types";
+import type { AppSharedPageProps } from "@/types/inertia";
 
 export type { Appearance, ResolvedAppearance, SeasonalTheme };
 
@@ -107,7 +108,7 @@ export function updateSeasonalThemeClass(value: SeasonalTheme): void {
 }
 
 export function useAppearance(): UseAppearanceReturn {
-    const page = usePage();
+    const page = usePage<AppSharedPageProps>();
 
     onMounted(() => {
         const savedAppearance = localStorage.getItem(

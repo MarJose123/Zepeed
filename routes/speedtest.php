@@ -73,7 +73,7 @@ Route::middleware(['auth', 'verified'])->prefix('speedtest/')->name('speedtest.'
         Route::prefix('maintenance/')->name('maintenance.')->group(static function () {
             Route::post('/global-pause', [MaintenanceWindowController::class, 'toggleGlobalPause'])
                 ->name('global-pause');
-            Route::get('/', [MaintenanceWindowController::class, 'index'])
+            Route::get('/', [ScheduleController::class, 'index'])
                 ->name('index');
             Route::post('/', [MaintenanceWindowController::class, 'store'])
                 ->name('store');

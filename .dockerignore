@@ -18,8 +18,8 @@ package-lock.json
 
 # Lock files are REQUIRED by the production build stage:
 #   composer install uses composer.lock for reproducible installs
-#   bun install --frozen-lockfile requires bun.lock
-# Do NOT add composer.lock, bun.lock, or bun.lockb here.
+#   pnpm install --frozen-lockfile requires pnpm-lock.yaml
+# Do NOT add composer.lock or pnpm-lock.yaml here.
 
 # Laravel specific exclusions
 storage/*.log

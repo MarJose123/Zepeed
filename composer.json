@@ -29,21 +29,21 @@
         "lacodix/laravel-model-filter": "^4.4",
         "laravel/fortify": "^1.33",
         "laravel/framework": "^13.0",
-        "laravel/mcp": "^0.9.7",
+        "laravel/mcp": "^v1.4.0",
         "laravel/prompts": "^0.3.18",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "promphp/prometheus_client_php": "^2.15",
         "pusher/pusher-php-server": "^7.2",
         "resend/resend-php": "^1.1",
-        "scalar/laravel": "^0.4.1",
+        "scalar/laravel": "^0.6.0",
         "spatie/laravel-data": "^4.20.1",
         "spatie/laravel-webhook-server": "^3.10",
         "spatie/ping": "^1.2",
         "spatie/simple-excel": "^3.10",
         "stevebauman/location": "^7.6",
-        "symfony/http-client": "^8.0",
-        "symfony/mailgun-mailer": "^8.0",
+        "symfony/http-client": "^v8.2.0",
+        "symfony/mailgun-mailer": "^8.2",
         "tightenco/ziggy": "^2.6"
     },
     "require-dev": {
@@ -77,23 +77,23 @@
             "@php artisan key:generate",
             "@php artisan migrate --force",
             "@php artisan realtime:credentials --force",
-            "bun install --ignore-scripts",
-            "bun run build"
+            "pnpm install --frozen-lockfile --ignore-scripts",
+            "pnpm run build"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "bunx --bun concurrently \"composer mailpit\" \"composer reverb\" \"@php artisan queue:listen --tries=1\" \"@php artisan schedule:work\" \"bun run dev\" --names=mailserver,reverb,queue,scheduler,vite --kill-others --prefix name -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" "
+            "pnpm exec concurrently \"composer mailpit\" \"composer reverb\" \"@php artisan queue:listen --tries=1\" \"@php artisan schedule:work\" \"pnpm run dev\" --names=mailserver,reverb,queue,scheduler,vite --kill-others --prefix name -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" "
         ],
         "herd:dev": [
             "Composer\\Config::disableProcessTimeout",
-            "bunx --bun concurrently -c cyan,blue,green,yellow \"composer run reverb\" \"composer run queue\" \"composer run mailpit\" \"bun run dev\" --names=reverb,queue,mailserver,dev --kill-others"
+            "pnpm exec concurrently -c cyan,blue,green,yellow \"composer run reverb\" \"composer run queue\" \"composer run mailpit\" \"pnpm run dev\" --names=reverb,queue,mailserver,dev --kill-others"
         ],
         "format:be": [
             "vendor/bin/pint --dirty"
         ],
         "format:fe": [
-            "bun run format",
-            "bun run lint"
+            "pnpm run format",
+            "pnpm run lint"
         ],
         "format": [
             "@format:be",
@@ -131,7 +131,7 @@
         ],
         "pre-commit": [
             "@rector",
-            "bun run typecheck",
+            "pnpm run typecheck",
             "@format",
             "@analyse",
             "@test:api",
