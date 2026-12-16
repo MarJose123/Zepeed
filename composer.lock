@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "28b0464ec32b83112992393dcb2d2a68",
+    "content-hash": "5d5b94941826b508deaeccfcc88a1cb6",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -2154,7 +2154,7 @@
                 "issues": "https://github.com/laravel/mcp/issues",
                 "source": "https://github.com/laravel/mcp"
             },
-            "time": "2026-10-21T12:30:08+00:00"
+            "time": "2026-06-25T14:00:45+00:00"
         },
         {
             "name": "laravel/passkeys",
@@ -5158,30 +5158,32 @@
         },
         {
             "name": "scalar/laravel",
-            "version": "0.2.1",
+            "version": "0.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scalar/laravel.git",
-                "reference": "5f6dace4740a082df5058804430f12af01925810"
+                "reference": "e4c1bdb5710b8c7b19f1ac4429a61e6df7179655"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/scalar/laravel/zipball/5f6dace4740a082df5058804430f12af01925810",
-                "reference": "5f6dace4740a082df5058804430f12af01925810",
+                "url": "https://api.github.com/repos/scalar/laravel/zipball/e4c1bdb5710b8c7b19f1ac4429a61e6df7179655",
+                "reference": "e4c1bdb5710b8c7b19f1ac4429a61e6df7179655",
                 "shasum": ""
             },
             "require": {
-                "illuminate/contracts": "^10.0||^11.0||^12.0||^13.0",
-                "php": "^8.2||^8.3",
+                "illuminate/contracts": "^11.0||^12.0||^13.0",
+                "php": "^8.2",
                 "spatie/laravel-package-tools": "^1.16"
             },
             "require-dev": {
+                "larastan/larastan": "^3.0",
                 "laravel/pint": "^1.14",
-                "nunomaduro/collision": "^8.7.0||^7.10.0",
-                "orchestra/testbench": "^8.0||^9.0||^10.0||^11.0",
-                "pestphp/pest": "^2.3.4||^3.7.4||^4.0",
-                "pestphp/pest-plugin-arch": "^2.7.0||^3.0.0||^4.0",
-                "pestphp/pest-plugin-laravel": "^2.3.0||^3.1.0||^4.0"
+                "nunomaduro/collision": "^8.7.0",
+                "orchestra/testbench": "^9.0||^10.0||^11.0",
+                "pestphp/pest": "^3.7.4||^4.0||^5.0",
+                "pestphp/pest-plugin-arch": "^3.0.0||^4.0||^5.0",
+                "pestphp/pest-plugin-laravel": "^3.1.0||^4.0||^5.0",
+                "pestphp/pest-plugin-type-coverage": "^3.0||^4.0||^5.0"
             },
             "type": "library",
             "extra": {
@@ -5221,9 +5223,9 @@
             ],
             "support": {
                 "issues": "https://github.com/scalar/laravel/issues",
-                "source": "https://github.com/scalar/laravel/tree/0.2.1"
+                "source": "https://github.com/scalar/laravel/tree/0.4.1"
             },
-            "time": "2026-03-23T14:14:34+00:00"
+            "time": "2026-09-18T09:17:40+00:00"
         },
         {
             "name": "spatie/laravel-data",
