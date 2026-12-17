@@ -13,6 +13,7 @@ use App\Services\InertiaNotification;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -90,12 +91,12 @@ final class GeneralSettingsController extends Controller
                 )
                 ->send();
         } catch (Throwable $e) {
-            report($e);
-
-            InertiaNotification::make()
-                ->error()
-                ->message('Failed to save settings: ' . $e->getMessage())
-                ->send();
+            $this->notifyFailure(
+                $e,
+                'Failed to update general settings.',
+                'Failed to save settings: ',
+                'Failed to save settings.',
+            );
         }
 
         return back();
@@ -125,12 +126,12 @@ final class GeneralSettingsController extends Controller
                 ->message("{$label} successfully.")
                 ->send();
         } catch (Throwable $e) {
-            report($e);
-
-            InertiaNotification::make()
-                ->error()
-                ->message('Failed: ' . $e->getMessage())
-                ->send();
+            $this->notifyFailure(
+                $e,
+                'Failed to clear application cache.',
+                'Failed: ',
+                'Failed to clear cache.',
+            );
         }
 
         return back();
@@ -162,14 +163,33 @@ final class GeneralSettingsController extends Controller
                 ->message($message)
                 ->send();
         } catch (Throwable $e) {
-            report($e);
-
-            InertiaNotification::make()
-                ->error()
-                ->message('Operation failed: ' . $e->getMessage())
-                ->send();
+            $this->notifyFailure(
+                $e,
+                'Danger-zone operation failed.',
+                'Operation failed: ',
+                'Operation failed.',
+            );
         }
 
         return back();
+    }
+
+    private function notifyFailure(
+        Throwable $exception,
+        string $logMessage,
+        string $localPrefix,
+        string $productionMessage,
+    ): void {
+        Log::error($logMessage, [
+            'exception_class' => $exception::class,
+            'exception'       => $exception,
+        ]);
+
+        InertiaNotification::make()
+            ->error()
+            ->message(config('app.env') === 'local'
+                ? $localPrefix . $exception->getMessage()
+                : $productionMessage)
+            ->send();
     }
 }

@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
-use App\Rules\NotInternalIp;
+use App\Rules\ValidWebhookUrl;
+use App\Services\WebhookUrlGuard;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +15,7 @@ class UpdateWebhookRequest extends FormRequest
     {
         return [
             'name'            => ['sometimes', 'string', 'max:100'],
-            'url'             => ['sometimes', 'url', 'max:500', new NotInternalIp],
+            'url'             => ['sometimes', 'url', 'max:500', new ValidWebhookUrl(resolve(WebhookUrlGuard::class))],
             'method'          => ['sometimes', Rule::in(['POST', 'GET', 'PUT', 'PATCH'])],
             'secret'          => ['nullable', 'string', 'max:500'],
             'headers'         => ['nullable', 'array'],

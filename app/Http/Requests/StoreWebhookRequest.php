@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
-use App\Rules\NotInternalIp;
+use App\Rules\ValidWebhookUrl;
+use App\Services\WebhookUrlGuard;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +15,7 @@ class StoreWebhookRequest extends FormRequest
     {
         return [
             'name'            => ['required', 'string', 'max:100'],
-            'url'             => ['required', 'url', 'max:500', new NotInternalIp],
+            'url'             => ['required', 'url', 'max:500', new ValidWebhookUrl(resolve(WebhookUrlGuard::class))],
             'method'          => ['required', Rule::in(['POST', 'GET', 'PUT', 'PATCH'])],
             'secret'          => ['nullable', 'string', 'max:500'],
             'headers'         => ['nullable', 'array'],

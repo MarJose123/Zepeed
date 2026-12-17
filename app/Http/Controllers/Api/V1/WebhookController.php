@@ -104,7 +104,21 @@ class WebhookController extends Controller
     #[Endpoint(title: 'Update webhook', description: 'Update an existing webhook configuration.')]
     public function update(UpdateWebhookRequest $request, Webhook $webhook): JsonResource
     {
-        $webhook->update($request->validated());
+        $validated = $request->validated();
+
+        if (blank($validated['secret'] ?? null)) {
+            unset($validated['secret']);
+        }
+
+        if (is_string($validated['url'] ?? null)) {
+            $validated['url'] = $webhook->preserveMaskedUrlQueryValues($validated['url']);
+        }
+
+        if (is_array($validated['headers'] ?? null)) {
+            $validated['headers'] = $webhook->preserveMaskedHeaderValues($validated['headers']);
+        }
+
+        $webhook->update($validated);
 
         return WebhookResource::make($webhook->refresh())->additional([
             'success' => true,
@@ -144,7 +158,7 @@ class WebhookController extends Controller
     {
         try {
             $delivery = $this->service->sendTest($webhook);
-        } catch (Exception $e) {
+        } catch (Exception) {
             $delivery = $webhook->deliveries()
                 ->where('event', 'webhook.test')
                 ->latest()
@@ -157,7 +171,7 @@ class WebhookController extends Controller
                 return response()->json([
                     'success' => false,
                     'code'    => 422,
-                    'message' => 'Test delivery failed: ' . $e->getMessage(),
+                    'message' => 'Test delivery failed.',
                     'data'    => null,
                 ], 422);
             }
