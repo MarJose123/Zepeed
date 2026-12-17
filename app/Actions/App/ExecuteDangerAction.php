@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
+use RuntimeException;
 
 final class ExecuteDangerAction
 {
@@ -16,6 +17,25 @@ final class ExecuteDangerAction
         'clear_log',
         'reset_config',
         'factory_reset',
+    ];
+
+    /** @var list<string> */
+    private const array RESET_CONFIG_TABLES = [
+        'workflow_rule_actions',
+        'workflow_rule_conditions',
+        'webhook_deliveries',
+        'workflow_rules',
+        'provider_schedules',
+        'providers',
+        'webhooks',
+        'mail_providers',
+        'email_templates',
+        'maintenance_windows',
+        'settings',
+        'apprises',
+        'ping_results',
+        'ping_targets',
+        'prometheus',
     ];
 
     /**
@@ -53,30 +73,18 @@ final class ExecuteDangerAction
         WebhookDelivery::query()->truncate();
     }
 
-    /**
-     * Remove all configuration data while preserving speed results and users.
-     *
-     * NOTE: table names here are intentionally a fixed list rather than
-     * model classes — some (e.g. 'schedules') don't map 1:1 to a model's
-     * default table name, and changing that mapping is outside the scope
-     * of this refactor. truncate() itself has no database-specific syntax,
-     * so this loop is already fully portable across MySQL/MariaDB/Postgres.
-     */
+    /** Remove configuration data while preserving speed results and users. */
     private function resetConfig(): void
     {
         DB::transaction(static function (): void {
-            Schema::disableForeignKeyConstraints();
-
-            foreach (['providers', 'workflow_rules', 'mail_providers', 'webhooks', 'email_templates', 'schedules', 'maintenance_windows', 'settings'] as $table) {
-                DB::table($table)->truncate();
+            foreach (self::RESET_CONFIG_TABLES as $table) {
+                DB::table($table)->delete();
             }
-
-            Schema::enableForeignKeyConstraints();
         });
     }
 
     /**
-     * Factory reset: truncate every table except users, then re-seed.
+     * Factory reset: clear every table except users and migration history, then re-seed.
      *
      * Schema::getTables() replaces the previous `SHOW TABLES` raw query,
      * which only worked on MySQL/MariaDB — getTables() is implemented
@@ -84,22 +92,22 @@ final class ExecuteDangerAction
      */
     private function factoryReset(): void
     {
-        $protected = ['users', 'password_reset_tokens', 'sessions'];
+        $protected = ['users', 'password_reset_tokens', 'sessions', 'migrations'];
 
-        DB::transaction(static function () use ($protected): void {
-            Schema::disableForeignKeyConstraints();
+        Schema::withoutForeignKeyConstraints(static function () use ($protected): void {
+            DB::transaction(static function () use ($protected): void {
+                foreach (Schema::getTables() as $table) {
+                    $name = $table['name'] ?? '';
 
-            foreach (Schema::getTables() as $table) {
-                $name = $table['name'] ?? '';
-
-                if ($name !== '' && ! in_array($name, $protected, true)) {
-                    DB::table($name)->truncate();
+                    if ($name !== '' && ! in_array($name, $protected, true)) {
+                        DB::table($name)->delete();
+                    }
                 }
-            }
 
-            Schema::enableForeignKeyConstraints();
+                if (Artisan::call('db:seed', ['--force' => true]) !== 0) {
+                    throw new RuntimeException('Factory reset seeding failed.');
+                }
+            });
         });
-
-        Artisan::call('db:seed', ['--force' => true]);
     }
 }
