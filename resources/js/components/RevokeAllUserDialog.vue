@@ -66,6 +66,7 @@ const passwordInput = useTemplateRef("passwordInput");
                                 name="password"
                                 id="password"
                                 type="password"
+                                autocomplete="current-password"
                                 @update:modelValue="
                                     () => clearErrors('password')
                                 "
