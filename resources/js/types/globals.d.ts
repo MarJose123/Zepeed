@@ -1,6 +1,4 @@
-import type { Auth, UserAppearance } from "@/types/auth";
-import type { INotification } from "@/types/notification";
-import type { Provider } from "@/types/provider";
+import "vite/client";
 
 // Extend ImportMeta interface for Vite...
 declare module "vite/client" {
@@ -12,30 +10,5 @@ declare module "vite/client" {
     interface ImportMeta {
         readonly env: ImportMetaEnv;
         readonly glob: <T>(pattern: string) => Record<string, () => Promise<T>>;
-    }
-}
-
-declare module "@inertiajs/core" {
-    export interface InertiaConfig {
-        sharedPageProps: {
-            name: string;
-            auth: Auth;
-            appearance: UserAppearance;
-            speedtest: Provider[];
-            github_star_url: string | null;
-            [key: string]: unknown;
-        };
-        flashDataType: {
-            notification?: INotification;
-            [key: string]: unknown;
-        };
-    }
-}
-
-declare module "vue" {
-    interface ComponentCustomProperties {
-        $inertia: typeof Router;
-        $page: Page;
-        $headManager: ReturnType<typeof createHeadManager>;
     }
 }

@@ -2,6 +2,7 @@
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "type": "module",
+    "packageManager": "pnpm@12.29.0",
     "scripts": {
         "build": "vite build",
         "build:ssr": "vite build && vite build --ssr",
@@ -15,7 +16,7 @@
         "@eslint/js": "^9.39.5",
         "@iconify/vue": "^5.0.3",
         "@laravel/echo-vue": "^2.5.0",
-        "@stylistic/eslint-plugin": "^5.10.0",
+        "@stylistic/eslint-plugin": "^6.1.0",
         "@tailwindcss/vite": "^4.3.3",
         "@types/node": "^26.6.2",
         "@vitejs/plugin-vue": "^6.0.9",
@@ -44,8 +45,10 @@
         "@floating-ui/vue": "^2.0.1",
         "@inertiajs/vite": "^3.7.1",
         "@inertiajs/vue3": "^3.7.1",
+        "@internationalized/date": "^3.12.4",
         "@lucide/vue": "^1.47.0",
         "@tanstack/vue-table": "^8.21.3",
+        "@tiptap/core": "^3.35.2",
         "@tiptap/extension-mention": "^3.31.3",
         "@tiptap/extension-placeholder": "^3.31.3",
         "@tiptap/extension-typography": "^3.31.3",
@@ -53,7 +56,7 @@
         "@tiptap/starter-kit": "^3.31.3",
         "@tiptap/suggestion": "^3.31.3",
         "@tiptap/vue-3": "^3.31.3",
-        "@vueuse/core": "^14.4.0",
+        "@vueuse/core": "^15.1.0",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.0",
         "cronstrue": "^3.27.0",
@@ -69,8 +72,8 @@
         "ziggy-js": "^2.6.4"
     },
     "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.63.1",
-        "@tailwindcss/oxide-linux-x64-gnu": "4.3.3",
+        "@rollup/rollup-linux-x64-gnu": "4.70.1",
+        "@tailwindcss/oxide-linux-x64-gnu": "4.3.5",
         "lightningcss-linux-x64-gnu": "1.33.0"
     }
 }

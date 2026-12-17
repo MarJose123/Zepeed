@@ -15,16 +15,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
 import { Spinner } from "@/components/ui/spinner";
-import type { Appearance } from "@/composables/useAppearance";
 import { useAppearance } from "@/composables/useAppearance";
 import { recordLoginTime } from "@/composables/useGitHubStarPrompt";
 import { cn } from "@/lib/utils";
+import type { AppSharedPageProps } from "@/types/inertia";
 
 const props = defineProps<{
     class?: HTMLAttributes["class"];
 }>();
 
 const { updateAppearance } = useAppearance();
+const page = usePage<AppSharedPageProps>();
 </script>
 
 <template>
@@ -111,8 +112,7 @@ const { updateAppearance } = useAppearance();
                         () => {
                             recordLoginTime();
                             updateAppearance(
-                                (usePage()?.props?.appearance
-                                    ?.mode as Appearance) || 'light',
+                                page.props.appearance.mode || 'light',
                             );
                         }
                     "

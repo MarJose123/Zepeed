@@ -391,8 +391,8 @@ const lastUpdatedLabel = computed(() => {
                             </div>
                         </div>
                         <p class="text-muted-foreground text-xs">
-                            Delete <strong>{{ template?.name }}</strong
-                            >? This cannot be undone.
+                            Delete <strong>{{ template?.name }}</strong>? This
+                            cannot be undone.
                         </p>
                     </div>
                     <div

@@ -23,7 +23,7 @@ existing API token abilities, so **no manual data move is required**.
    - Docker: recreate the container (the queue workers and scheduler are
      s6-overlay services that start fresh with the new image).
 6. If you build frontend assets yourself (outside the image):
-   `bun install --ignore-scripts && bun run build`.
+   `pnpm install --frozen-lockfile --ignore-scripts && pnpm run build`.
 
 ## What happens automatically
 

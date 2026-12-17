@@ -30,7 +30,11 @@ const breadcrumbs: TBreadcrumbItem[] = [
     { title: "Schedules", href: route("speedtest.schedules.index", {}, false) },
 ];
 
-const activeTab = ref<"schedules" | "maintenance">("schedules");
+const activeTab = ref<"schedules" | "maintenance">(
+    route().current("speedtest.maintenance.index")
+        ? "maintenance"
+        : "schedules",
+);
 </script>
 
 <template>

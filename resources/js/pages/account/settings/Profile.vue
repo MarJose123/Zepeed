@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import AppLayout from "@/layouts/AppLayout.vue";
 import SettingsLayout from "@/layouts/SettingsLayout.vue";
 import type { TBreadcrumbItem } from "@/types";
+import type { AppSharedPageProps } from "@/types/inertia";
 
 type Props = {
     mustVerifyEmail: boolean;
@@ -32,7 +33,7 @@ const breadcrumbItems: TBreadcrumbItem[] = [
     },
 ];
 
-const page = usePage();
+const page = usePage<AppSharedPageProps>();
 const user = page.props.auth.user;
 </script>
 
