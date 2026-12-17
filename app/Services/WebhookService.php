@@ -12,6 +12,8 @@ use Throwable;
 
 class WebhookService
 {
+    public function __construct(private readonly WebhookUrlGuard $urlGuard) {}
+
     /**
      * Dispatch a webhook call via Spatie webhook-server.
      *
@@ -23,6 +25,8 @@ class WebhookService
      */
     public function dispatch(Webhook $webhook, string $event, array $payload): void
     {
+        $this->urlGuard->requestOptions($webhook->url);
+
         $call = WebhookCall::create()
             ->url($webhook->url)
             ->payload(array_merge($payload, ['event' => $event]))
@@ -62,6 +66,7 @@ class WebhookService
 
         try {
             $response = Http::timeout($webhook->timeout)
+                ->withOptions($this->urlGuard->requestOptions($webhook->url))
                 ->unless($webhook->verify_ssl, static fn ($h) => $h->withoutVerifying())
                 ->withHeaders(self::buildHeaders($webhook))
                 ->{strtolower($webhook->method)}($webhook->url, [
@@ -75,18 +80,18 @@ class WebhookService
                 'webhook_id'    => $webhook->id,
                 'event'         => 'webhook.test',
                 'status_code'   => $response->status(),
-                'status_text'   => $response->successful() ? 'OK' : $response->reason(),
+                'status_text'   => $response->successful() ? 'OK' : 'Request failed',
                 'duration_ms'   => $duration,
                 'attempt'       => 1,
                 'max_attempts'  => 1, // Always 1 for test
                 'success'       => $response->successful(),
-                'response_body' => substr((string) $response->body(), 0, 1000),
+                'response_body' => null,
             ]);
 
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             $duration = (int) ((microtime(true) - $start) * 1000);
 
-            WebhookDelivery::query()->create([
+            return WebhookDelivery::query()->create([
                 'webhook_id'    => $webhook->id,
                 'event'         => 'webhook.test',
                 'status_code'   => null,
@@ -95,10 +100,8 @@ class WebhookService
                 'attempt'       => 1,
                 'max_attempts'  => 1, // Always 1 for test
                 'success'       => false,
-                'response_body' => $e->getMessage(),
+                'response_body' => null,
             ]);
-
-            throw $e;
         }
     }
 
