@@ -87,7 +87,7 @@ class ApiExceptionTest extends TestCase
         config()->set('app.env', 'production');
         config()->set('app.debug', false);
         Setting::set('app_env', 'local');
-        (new AppServiceProvider($this->app))->boot();
+        new AppServiceProvider($this->app)->boot();
         Route::get('/api/stored-environment-exception-regression', static function (): never {
             throw new RuntimeException('Sensitive stored-environment detail');
         });

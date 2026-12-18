@@ -306,7 +306,7 @@ class WebhookTest extends TestCase
             'url' => 'https://example.com/hooks?api_key=ui-query-secret',
         ]);
 
-        $resource = (new WebhookResource($webhook))->resolve();
+        $resource = new WebhookResource($webhook)->resolve();
 
         $this->assertSame('https://example.com/hooks?api_key=********', $resource['url']);
         $this->assertStringNotContainsString('ui-query-secret', json_encode($resource, JSON_THROW_ON_ERROR));
