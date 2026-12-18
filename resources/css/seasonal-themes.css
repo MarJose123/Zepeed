@@ -441,11 +441,23 @@
 }
 
 /* Seasonal Scrollbar */
-.theme-halloween ::-webkit-scrollbar-thumb,
-.theme-christmas ::-webkit-scrollbar-thumb,
-.theme-newyear ::-webkit-scrollbar-thumb {
-    background: var(--primary) !important;
-    border-radius: 4px;
+.theme-halloween,
+.theme-christmas,
+.theme-newyear {
+    scrollbar-color: var(--primary) var(--background);
+    scrollbar-width: auto;
+}
+
+@supports not (scrollbar-color: auto) {
+    .theme-halloween::-webkit-scrollbar-thumb,
+    .theme-christmas::-webkit-scrollbar-thumb,
+    .theme-newyear::-webkit-scrollbar-thumb,
+    .theme-halloween *::-webkit-scrollbar-thumb,
+    .theme-christmas *::-webkit-scrollbar-thumb,
+    .theme-newyear *::-webkit-scrollbar-thumb {
+        background: var(--primary) !important;
+        border-radius: 4px;
+    }
 }
 
 /* Seasonal Button Hover Effects */

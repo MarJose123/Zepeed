@@ -85,7 +85,21 @@ class WebhookController extends Controller
         UpdateWebhookRequest $request,
         Webhook $webhook,
     ): RedirectResponse {
-        $webhook->update($request->validated());
+        $validated = $request->validated();
+
+        if (blank($validated['secret'] ?? null)) {
+            unset($validated['secret']);
+        }
+
+        if (is_string($validated['url'] ?? null)) {
+            $validated['url'] = $webhook->preserveMaskedUrlQueryValues($validated['url']);
+        }
+
+        if (is_array($validated['headers'] ?? null)) {
+            $validated['headers'] = $webhook->preserveMaskedHeaderValues($validated['headers']);
+        }
+
+        $webhook->update($validated);
 
         InertiaNotification::make()
             ->success()
@@ -134,11 +148,11 @@ class WebhookController extends Controller
                     )
                     ->send();
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             InertiaNotification::make()
                 ->error()
                 ->title('Connection failed')
-                ->message($e->getMessage())
+                ->message('Test delivery failed. Please check the webhook configuration and server logs.')
                 ->send();
         }
 

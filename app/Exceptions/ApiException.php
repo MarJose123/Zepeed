@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Exceptions;
 
 use Exception;
@@ -47,12 +49,17 @@ class ApiException extends Exception
     {
         $responseData['success'] = false;
         $message = $exception->getMessage();
+        $isLocal = config('app.env') === 'local';
 
         if ($exception instanceof QueryException) {
-            $responseData['message'] = $message;
-            $responseData['statusCode'] = 405;
-            $responseData['code'] = 405;
-            $responseData['type'] = 'QueryException';
+            $responseData['message'] = $isLocal ? $message : 'Server error';
+            $responseData['statusCode'] = 500;
+            $responseData['code'] = 500;
+            $responseData['type'] = 'serverErrorException';
+
+            if ($debug = self::extractExceptionData($exception)) {
+                $responseData['debug'] = $debug;
+            }
         } elseif ($exception instanceof MethodNotAllowedHttpException) {
             $responseData['message'] = $message;
             $responseData['statusCode'] = 405;
@@ -80,10 +87,13 @@ class ApiException extends Exception
             $responseData['code'] = 429;
             $responseData['type'] = 'ThrottleRequestsException';
         } elseif ($exception instanceof HttpResponseException) {
-            $responseData['message'] = $exception->getResponse()->getContent();
-            $responseData['statusCode'] = $exception->getResponse()->getStatusCode() ?? null;
-            $responseData['code'] = $exception->getResponse()->getStatusCode();
-            $responseData['type'] = $exception->getResponse()->getStatusCode() === 429 ? 'ThrottleRequestsException' : 'HttpResponseException';
+            $statusCode = $exception->getResponse()->getStatusCode();
+            $responseData['message'] = ! $isLocal && $statusCode >= 500
+                ? 'Server error'
+                : $exception->getResponse()->getContent();
+            $responseData['statusCode'] = $statusCode;
+            $responseData['code'] = $statusCode;
+            $responseData['type'] = $statusCode === 429 ? 'ThrottleRequestsException' : 'HttpResponseException';
         } elseif ($exception instanceof TooManyRequestsHttpException) {
             $responseData['message'] = $exception->getMessage();
             $responseData['statusCode'] = 429;
@@ -100,9 +110,12 @@ class ApiException extends Exception
             $responseData['code'] = 404;
             $responseData['type'] = 'NotFoundHttpException';
         } else {
-            $responseData['message'] = self::prepareExceptionMessage($exception);
-            $responseData['statusCode'] = ($exception instanceof HttpExceptionInterface) ? $exception->getStatusCode() : 500;
-            $responseData['code'] = ($exception instanceof HttpExceptionInterface) ? $exception->getStatusCode() : 500;
+            $statusCode = ($exception instanceof HttpExceptionInterface) ? $exception->getStatusCode() : 500;
+            $responseData['message'] = $isLocal
+                ? $message
+                : ($statusCode >= 500 ? 'Server error' : self::prepareExceptionMessage($exception));
+            $responseData['statusCode'] = $statusCode;
+            $responseData['code'] = $statusCode;
             $responseData['type'] = 'serverErrorException';
             if ($debug = self::extractExceptionData($exception)) {
                 $responseData['debug'] = $debug;
@@ -149,7 +162,7 @@ class ApiException extends Exception
      */
     private static function extractExceptionData(Throwable $exception): array
     {
-        if (config('app.debug') && ! ($exception instanceof HttpExceptionInterface)) {
+        if (config('app.env') === 'local' && ! ($exception instanceof HttpExceptionInterface)) {
             $data = [
                 'message'   => $exception->getMessage(),
                 'exception' => $exception::class,

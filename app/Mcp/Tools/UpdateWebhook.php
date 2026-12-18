@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Mcp\Tools;
 
 use App\Enums\TokenAbility;
 use App\Mcp\Tools\Concerns\AuthorizesRequests;
 use App\Models\Webhook;
+use App\Rules\ValidWebhookUrl;
+use App\Services\WebhookUrlGuard;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -28,7 +32,7 @@ class UpdateWebhook extends Tool
         $validated = $request->validate([
             'id'              => ['required', 'string'],
             'name'            => ['sometimes', 'string', 'max:100'],
-            'url'             => ['sometimes', 'url', 'max:500'],
+            'url'             => ['sometimes', 'url', 'max:500', new ValidWebhookUrl(resolve(WebhookUrlGuard::class))],
             'method'          => ['sometimes', 'in:POST,GET,PUT,PATCH'],
             'secret'          => ['nullable', 'string', 'max:500'],
             'headers'         => ['nullable', 'array'],
@@ -48,12 +52,24 @@ class UpdateWebhook extends Tool
 
         unset($validated['id']);
 
+        if (blank($validated['secret'] ?? null)) {
+            unset($validated['secret']);
+        }
+
+        if (is_string($validated['url'] ?? null)) {
+            $validated['url'] = $webhook->preserveMaskedUrlQueryValues($validated['url']);
+        }
+
+        if (is_array($validated['headers'] ?? null)) {
+            $validated['headers'] = $webhook->preserveMaskedHeaderValues($validated['headers']);
+        }
+
         $webhook->update($validated);
 
         return Response::structured([
             'success' => true,
             'message' => 'Webhook updated successfully.',
-            'webhook' => $webhook->refresh(),
+            'webhook' => $webhook->refresh()->toSafeArray(),
         ]);
     }
 

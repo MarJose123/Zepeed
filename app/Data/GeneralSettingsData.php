@@ -2,6 +2,7 @@
 
 namespace App\Data;
 
+use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Url;
 use Spatie\LaravelData\Data;
@@ -46,7 +47,13 @@ final class GeneralSettingsData extends Data
             'exempt_failed'              => ['required', 'boolean'],
             'webhook_extended_retention' => ['required', 'boolean'],
 
-            'app_env'              => ['required', 'string', 'in:production,local,staging'],
+            'app_env'              => [
+                'required',
+                'string',
+                Rule::in(config('app.env') === 'local'
+                    ? ['production', 'local', 'staging']
+                    : ['production', 'staging']),
+            ],
             'timezone'             => ['required', 'string', 'timezone:all'],
             'retry_after_unit'     => ['required', 'string', 'in:seconds,minutes'],
             'maintenance_redirect' => ['nullable', 'url', 'max:255'],

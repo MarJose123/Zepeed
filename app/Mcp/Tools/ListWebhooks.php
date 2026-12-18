@@ -32,8 +32,13 @@ class ListWebhooks extends Tool
             ->latest()
             ->paginate($perPage, ['*'], 'page', $page);
 
+        $webhooks = array_map(
+            static fn (Webhook $webhook): array => $webhook->toSafeArray(),
+            $results->items(),
+        );
+
         return Response::structured([
-            'data'       => $results->items(),
+            'data'       => $webhooks,
             'pagination' => [
                 'current_page' => $results->currentPage(),
                 'per_page'     => $results->perPage(),

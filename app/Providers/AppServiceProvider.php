@@ -74,15 +74,6 @@ class AppServiceProvider extends ServiceProvider
                 date_default_timezone_set($timezone);
             }
 
-            // ── Environment ───────────────────────────────────────────────
-            // Reflects the stored environment in config so debug output
-            // and error detail match what the user configured.
-            $env = Setting::get('app_env');
-
-            if (in_array($env, ['production', 'local', 'staging'], true)) {
-                config(['app.env'   => $env]);
-                config(['app.debug' => $env !== 'production']);
-            }
         } catch (Throwable) {
             // Silently fall back to .env defaults during install / CI /
             // before migrations have run.

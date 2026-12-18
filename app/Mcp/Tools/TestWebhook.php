@@ -47,12 +47,23 @@ class TestWebhook extends Tool
             return Response::structured([
                 'success'  => $delivery->success,
                 'message'  => $delivery->success ? 'Test delivery succeeded.' : 'Test delivery failed.',
-                'delivery' => $delivery,
+                'delivery' => [
+                    'id'           => $delivery->id,
+                    'webhook_id'   => $delivery->webhook_id,
+                    'event'        => $delivery->event,
+                    'status_code'  => $delivery->status_code,
+                    'status_text'  => $delivery->status_text,
+                    'duration_ms'  => $delivery->duration_ms,
+                    'attempt'      => $delivery->attempt,
+                    'max_attempts' => $delivery->max_attempts,
+                    'success'      => $delivery->success,
+                    'created_at'   => $delivery->created_at->toIso8601String(),
+                ],
             ]);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return Response::structured([
                 'success'  => false,
-                'message'  => 'Test delivery failed: ' . $e->getMessage(),
+                'message'  => 'Test delivery failed.',
                 'delivery' => null,
             ]);
         }

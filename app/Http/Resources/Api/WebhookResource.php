@@ -26,10 +26,11 @@ class WebhookResource extends JsonResource
         return [
             'id'             => $webhook->id,
             'name'           => $webhook->name,
-            'url'            => $webhook->url,
+            'url'            => $webhook->redactedUrl(),
             'method'         => $webhook->method,
             'has_secret'     => filled($webhook->secret),
-            'headers'        => $webhook->headers ?? [],
+            'has_headers'    => $webhook->has_headers,
+            'headers'        => $webhook->redactedHeaders(),
             'timeout'        => $webhook->timeout,
             'retry_attempts' => $webhook->retry_attempts,
             'verify_ssl'     => $webhook->verify_ssl,

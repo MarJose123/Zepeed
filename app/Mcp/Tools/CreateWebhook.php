@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Mcp\Tools;
 
 use App\Enums\TokenAbility;
 use App\Mcp\Tools\Concerns\AuthorizesRequests;
 use App\Models\Webhook;
+use App\Rules\ValidWebhookUrl;
+use App\Services\WebhookUrlGuard;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -27,7 +31,7 @@ class CreateWebhook extends Tool
 
         $validated = $request->validate([
             'name'            => ['required', 'string', 'max:100'],
-            'url'             => ['required', 'url', 'max:500'],
+            'url'             => ['required', 'url', 'max:500', new ValidWebhookUrl(resolve(WebhookUrlGuard::class))],
             'method'          => ['required', 'in:POST,GET,PUT,PATCH'],
             'secret'          => ['nullable', 'string', 'max:500'],
             'headers'         => ['nullable', 'array'],
@@ -44,7 +48,7 @@ class CreateWebhook extends Tool
         return Response::structured([
             'success' => true,
             'message' => 'Webhook created successfully.',
-            'webhook' => $webhook->refresh(),
+            'webhook' => $webhook->refresh()->toSafeArray(),
         ]);
     }
 

@@ -6,7 +6,7 @@ The following versions of this project are currently supported with security upd
 
 | Version | Supported          |
 | ----- | ------------------ |
-| 1.x  | :white_check_mark: |
+| 1.x  | :x: |
 | 2.x  | :white_check_mark: |
 
 

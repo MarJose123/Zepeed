@@ -33,7 +33,6 @@ class WebhookDeliveryResource extends JsonResource
             'attempt'       => $delivery->attempt,
             'max_attempts'  => $delivery->max_attempts,
             'success'       => $delivery->success,
-            'response_body' => $delivery->response_body,
             'created_at'    => $delivery->created_at->toIso8601String(),
         ];
     }
