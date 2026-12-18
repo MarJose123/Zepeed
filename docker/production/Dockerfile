@@ -66,7 +66,7 @@ RUN pnpm run build
 # =============================================================================
 #  Stage 3 — Production runtime image
 # =============================================================================
-FROM serversideup/php:8.4-fpm-nginx-alpine-v5.2.6 AS production
+FROM serversideup/php:8.4-fpm-nginx-alpine-v5.2.9 AS production
 
 ARG TIMEZONE=UTC
 ARG VERSION=prod
