@@ -59,7 +59,7 @@
         "@vueuse/core": "^15.1.0",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.0",
-        "cronstrue": "^3.27.0",
+        "cronstrue": "^3.67.0",
         "dayjs": "^1.11.23",
         "eslint-plugin-unused-imports": "^4.4.1",
         "install": "^0.13.0",
