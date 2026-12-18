@@ -40,7 +40,7 @@ jobs:
           php-version: '8.4'
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 12.29.0
 
@@ -60,7 +60,7 @@ jobs:
 
       # uncomment this if you want to commit the changes to the repository
       - name: Commit Changes
-        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: Automated linter fixes
           commit_user_name: github-actions[bot]
