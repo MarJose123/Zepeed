@@ -7,7 +7,7 @@
 #
 #  Quick start:
 #    1. Copy .env.prod.example → .env
-#    2. Fill in APP_KEY, APP_URL, DB passwords, and Pusher credentials
+#    2. Set APP_DOMAIN, APP_URL, ZEPEED_VERSION, APP_KEY, and all required secrets
 #    3. docker compose -f compose.prod.yml up -d
 # =============================================================================
 
@@ -25,6 +25,8 @@ services:
         limits:
           memory: 128M
     command:
+      # Enable the endpoint used by Traefik's built-in health check
+      - "--ping=true"
       # API / dashboard (disabled in prod — enable only for debugging)
       - "--api.dashboard=false"
       # Docker provider — auto-discover containers
@@ -39,7 +41,7 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       # Let's Encrypt via TLS challenge
       - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
-      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL}"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?Set ACME_EMAIL for Let's Encrypt}"
       - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
       # Logging
       - "--log.level=${TRAEFIK_LOG_LEVEL:-ERROR}"
@@ -62,15 +64,15 @@ services:
   # ── Zepeed application ──────────────────────────────────────────────────────
   app:
     container_name: zepeed-app
-    image: marjose123/zepeed:${ZEPEED_VERSION:-latest}
+    image: marjose123/zepeed:${ZEPEED_VERSION:?Set ZEPEED_VERSION to a published image tag}
     restart: unless-stopped
     environment:
       # ── Laravel core ─────────────────────────────────────────────────────
       APP_NAME: "${APP_NAME:-Zepeed}"
       APP_ENV: "production"
-      APP_KEY: "${APP_KEY}"
+      APP_KEY: "${APP_KEY:?Set APP_KEY}"
       APP_DEBUG: "false"
-      APP_URL: "${APP_URL}"
+      APP_URL: "${APP_URL:?Set APP_URL}"
       APP_TIMEZONE: "${APP_TIMEZONE:-UTC}"
       # ── Database ─────────────────────────────────────────────────────────
       DB_CONNECTION: "mariadb"
@@ -78,31 +80,37 @@ services:
       DB_PORT: "3306"
       DB_DATABASE: "${DB_DATABASE:-zepeed}"
       DB_USERNAME: "${DB_USERNAME:-zepeed}"
-      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD}"
       # ── Queue / Cache / Session (Redis for performance) ──────────────────
       QUEUE_CONNECTION: "redis"
       CACHE_STORE: "redis"
       SESSION_DRIVER: "redis"
       # ── Redis ─────────────────────────────────────────────────────────────
       REDIS_HOST: "redis"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD}"
       REDIS_PORT: "6379"
       SESSION_LIFETIME: "${SESSION_LIFETIME:-120}"
       # ── WebSockets (Soketi) ───────────────────────────────────────────────
       BROADCAST_CONNECTION: "pusher"
-      PUSHER_APP_ID: "${PUSHER_APP_ID}"
-      PUSHER_APP_KEY: "${PUSHER_APP_KEY}"
-      PUSHER_APP_SECRET: "${PUSHER_APP_SECRET}"
+      PUSHER_APP_ID: "${PUSHER_APP_ID:?Set PUSHER_APP_ID}"
+      PUSHER_APP_KEY: "${PUSHER_APP_KEY:?Set PUSHER_APP_KEY}"
+      PUSHER_APP_SECRET: "${PUSHER_APP_SECRET:?Set PUSHER_APP_SECRET}"
       PUSHER_APP_CLUSTER: "mt1"
       PUSHER_HOST: "soketi"
       PUSHER_PORT: "6001"
       PUSHER_SCHEME: "http"
-      # Vite/frontend must resolve Soketi through the public URL
-      VITE_PUSHER_APP_KEY: "${PUSHER_APP_KEY}"
-      VITE_PUSHER_APP_CLUSTER: "mt1"
-      VITE_PUSHER_HOST: "${APP_DOMAIN}"
-      VITE_PUSHER_PORT: "443"
-      VITE_PUSHER_SCHEME: "https"
+      # Optional application settings from the production .env file
+      GITHUB_REPOSITORY_URL: "${GITHUB_REPOSITORY_URL:-}"
+      MAIL_MAILER: "${MAIL_MAILER:-log}"
+      MAIL_HOST: "${MAIL_HOST:-}"
+      MAIL_PORT: "${MAIL_PORT:-587}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+      MAIL_ENCRYPTION: "${MAIL_ENCRYPTION:-tls}"
+      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-noreply@example.com}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-Zepeed}"
+      LOG_CHANNEL: "${LOG_CHANNEL:-daily}"
+      LOG_MAX_FILES: "${LOG_MAX_FILES:-30}"
       # ── serversideup/php autorun ──────────────────────────────────────────
       AUTORUN_ENABLED: "true"
       AUTORUN_LARAVEL_MIGRATION_DATABASE: "mariadb"
@@ -115,7 +123,7 @@ services:
       # ── Default admin account (created on first boot, skipped if exists) ───
       DEFAULT_ADMIN_NAME: "${DEFAULT_ADMIN_NAME:-Zepeed Admin}"
       DEFAULT_ADMIN_EMAIL: "${DEFAULT_ADMIN_EMAIL:-admin@zepeed.local}"
-      DEFAULT_ADMIN_PASSWORD: "${DEFAULT_ADMIN_PASSWORD}"
+      DEFAULT_ADMIN_PASSWORD: "${DEFAULT_ADMIN_PASSWORD:?Set DEFAULT_ADMIN_PASSWORD}"
     volumes:
       - zepeed-storage:/var/www/html/storage/app
       - zepeed-logs:/var/www/html/storage/logs
@@ -133,7 +141,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=zepeed-public"
       # HTTPS router
-      - "traefik.http.routers.zepeed-app.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.zepeed-app.rule=Host(`${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}`)"
       - "traefik.http.routers.zepeed-app.entrypoints=websecure"
       - "traefik.http.routers.zepeed-app.tls=true"
       - "traefik.http.routers.zepeed-app.tls.certresolver=letsencrypt"
@@ -163,10 +171,10 @@ services:
     image: mariadb:11.4
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}"
       MARIADB_DATABASE: "${DB_DATABASE:-zepeed}"
       MARIADB_USER: "${DB_USERNAME:-zepeed}"
-      MARIADB_PASSWORD: "${DB_PASSWORD}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD}"
       MARIADB_EXTRA_FLAGS: "--innodb-buffer-pool-size=256M --innodb-log-file-size=64M --innodb-flush-method=O_DIRECT"
     volumes:
       - zepeed-mariadb:/var/lib/mysql
@@ -189,17 +197,22 @@ services:
     container_name: zepeed-redis
     image: redis:7.2-alpine
     restart: unless-stopped
-    command: >
-      redis-server
-      --maxmemory 128mb
-      --maxmemory-policy allkeys-lru
-      ${REDIS_PASSWORD:+--require-password ${REDIS_PASSWORD}}
+    command:
+      - redis-server
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - volatile-lru
+      - --requirepass
+      - "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD}"
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD}"
     volumes:
       - zepeed-redis:/data
     networks:
       - zepeed-internal
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ${REDIS_PASSWORD:+--auth $REDIS_PASSWORD} ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -215,9 +228,9 @@ services:
     image: quay.io/soketi/soketi:1.6-16-alpine
     restart: unless-stopped
     environment:
-      SOKETI_DEFAULT_APP_ID: "${PUSHER_APP_ID}"
-      SOKETI_DEFAULT_APP_KEY: "${PUSHER_APP_KEY}"
-      SOKETI_DEFAULT_APP_SECRET: "${PUSHER_APP_SECRET}"
+      SOKETI_DEFAULT_APP_ID: "${PUSHER_APP_ID:?Set PUSHER_APP_ID}"
+      SOKETI_DEFAULT_APP_KEY: "${PUSHER_APP_KEY:?Set PUSHER_APP_KEY}"
+      SOKETI_DEFAULT_APP_SECRET: "${PUSHER_APP_SECRET:?Set PUSHER_APP_SECRET}"
       SOKETI_HOST: "0.0.0.0"
       SOKETI_PORT: "6001"
       SOKETI_DEBUG: "0"
@@ -235,7 +248,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=zepeed-public"
       # WSS router — WebSocket over TLS on /app path
-      - "traefik.http.routers.zepeed-soketi.rule=Host(`${APP_DOMAIN}`) && PathPrefix(`/app`)"
+      - "traefik.http.routers.zepeed-soketi.rule=Host(`${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}`) && PathPrefix(`/app`)"
       - "traefik.http.routers.zepeed-soketi.entrypoints=websecure"
       - "traefik.http.routers.zepeed-soketi.tls=true"
       - "traefik.http.routers.zepeed-soketi.tls.certresolver=letsencrypt"

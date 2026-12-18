@@ -12,14 +12,23 @@ import { initializeTheme } from "./composables/useAppearance";
 
 const { notify } = useNotification();
 
+const isSecure = window.location.protocol === "https:";
+const pusherPort = Number(
+    import.meta.env.VITE_PUSHER_PORT ||
+        window.location.port ||
+        (isSecure ? 443 : 6001),
+);
+const pusherScheme =
+    import.meta.env.VITE_PUSHER_SCHEME || (isSecure ? "https" : "http");
+
 configureEcho({
     broadcaster: "pusher",
-    key: import.meta.env.VITE_PUSHER_APP_KEY,
+    key: window.ZEEPED_PUSHER_APP_KEY || import.meta.env.VITE_PUSHER_APP_KEY,
     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? "mt1",
-    wsHost: import.meta.env.VITE_PUSHER_HOST ?? "localhost",
-    wsPort: import.meta.env.VITE_PUSHER_PORT ?? 6001,
-    wssPort: import.meta.env.VITE_PUSHER_PORT ?? 6001,
-    forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? "https") === "https",
+    wsHost: import.meta.env.VITE_PUSHER_HOST || window.location.hostname,
+    wsPort: pusherPort,
+    wssPort: pusherPort,
+    forceTLS: pusherScheme === "https",
     disableStats: true,
     enabledTransports: window.location.protocol === "https:" ? ["wss"] : ["ws"],
 });

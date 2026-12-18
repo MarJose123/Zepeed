@@ -1,5 +1,11 @@
 import "vite/client";
 
+declare global {
+    interface Window {
+        ZEEPED_PUSHER_APP_KEY?: string | null;
+    }
+}
+
 // Extend ImportMeta interface for Vite...
 declare module "vite/client" {
     interface ImportMetaEnv {
