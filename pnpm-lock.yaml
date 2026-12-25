@@ -189,8 +189,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1(vue@3.5.47(typescript@6.0.3))
       '@inertiajs/vite':
-        specifier: ^3.11.0
-        version: 3.11.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
+        specifier: ^3.12.0
+        version: 3.12.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
       '@inertiajs/vue3':
         specifier: ^3.11.0
         version: 3.11.0(@laravel/echo-vue@2.6.3(pusher-js@8.6.0)(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3))
@@ -596,8 +596,16 @@ packages:
       axios:
         optional: true
 
-  '@inertiajs/vite@3.11.0':
-    resolution: {integrity: sha512-BQDD++BbQ/Q7U2E3yPGYki/vkwC+pT2DNUXUItrGeMefLy8aBaJXftF979+hupU/V3rfXf1RpGZZRi+BcQ5jRQ==}
+  '@inertiajs/core@3.12.0':
+    resolution: {integrity: sha512-lYJ/6LBHZaLfkUfClIlu01uYtBvaJcwopypMTiqTndlO29nK2WhCW4CaFPlpA2CsXz7xm0ZqwSAVdQC2v7fJYw==}
+    peerDependencies:
+      axios: ^1.15.2
+    peerDependenciesMeta:
+      axios:
+        optional: true
+
+  '@inertiajs/vite@3.12.0':
+    resolution: {integrity: sha512-G2AAJ0m1gXtoNbLijG58NUTWq3Jr2+LkafZZU/mpw7YyVLfVOcWmXLl1xq9D21ca6fRlsKA7yDEANWIu3jsC8w==}
     peerDependencies:
       vite: ^7.0.0 || ^8.0.0
 
@@ -3616,9 +3624,15 @@ snapshots:
       es-toolkit: 1.54.0
       laravel-precognition: 2.1.1
 
-  '@inertiajs/vite@3.11.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))':
+  '@inertiajs/core@3.12.0':
     dependencies:
-      '@inertiajs/core': 3.11.0
+      '@jridgewell/trace-mapping': 0.3.31
+      es-toolkit: 1.54.0
+      laravel-precognition: 2.1.1
+
+  '@inertiajs/vite@3.12.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))':
+    dependencies:
+      '@inertiajs/core': 3.12.0
       '@jridgewell/remapping': 2.3.5
       magic-string: 0.30.21
       tinyglobby: 0.2.17
