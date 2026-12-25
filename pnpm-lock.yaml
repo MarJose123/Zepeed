@@ -237,8 +237,8 @@ importers:
         specifier: ^0.5.2
         version: 0.5.2
       cronstrue:
-        specifier: ^3.67.0
-        version: 3.67.0
+        specifier: ^3.70.0
+        version: 3.70.0
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -1663,8 +1663,8 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  cronstrue@3.67.0:
-    resolution: {integrity: sha512-CiIfTGC0/MZTw8HRg7sKcsCcm8ao06Q3sAWJv+gPDygS2QTFpU5GQytm+mEzLNENuq686yOhi1IP1uaH275LpQ==}
+  cronstrue@3.70.0:
+    resolution: {integrity: sha512-CiV9/3LTXco7UBsKzB3aRuNRlrVUUwesmx1oNejPdYkFkqWbiRc3oElOKGlXMFk1qNwp0hWdudV31tb+BE/mbA==}
     hasBin: true
 
   cross-spawn@7.1.2:
@@ -4641,7 +4641,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  cronstrue@3.67.0: {}
+  cronstrue@3.70.0: {}
 
   cross-spawn@7.1.2:
     dependencies:
